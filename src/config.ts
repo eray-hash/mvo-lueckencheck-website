@@ -25,4 +25,13 @@ export const KONTAKT_EMAIL = "{{KONTAKT_EMAIL}}";
  * Solange es nicht live ist, zeigt "#/portal-folgt" eine kurze Hinweisseite.
  * Später z. B. "https://portal.example.de" eintragen.
  */
-export const PORTAL_URL = "#/portal-folgt";
+export const PORTAL_URL = "https://eray-hash.github.io/mvo-lueckencheck-crm/";
+
+/**
+ * Ziel des Beta-Formulars: Supabase-Funktion web_anfrage (legt einen Lead im CRM an).
+ * Der Publishable Key ist für den Browser gedacht; Schutz über RLS und die Funktion selbst.
+ */
+export const ANFRAGE_API = {
+  url: "https://ehumzgzetxcgfxtfjzxs.supabase.co",
+  key: "sb_publishable_6gsGHtmWIBMO6bSo9lCrBg_I0WZTCpO",
+};

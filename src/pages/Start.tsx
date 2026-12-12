@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState, type ChangeEvent, type FormEvent, 
 import { Link, useLocation } from "react-router-dom";
 import { clock, useCountdown } from "../components/Countdown";
 import { Disclaimer, Site, useSection, useTitle } from "../components/Shell";
-import { BETA_PLAETZE_FREI, BETA_PLAETZE_GESAMT, KONTAKT_EMAIL, PORTAL_URL } from "../config";
+import { ANFRAGE_API, BETA_PLAETZE_FREI, BETA_PLAETZE_GESAMT, PORTAL_URL } from "../config";
 
 const HeroScene = lazy(() => import("../components/HeroScene"));
 
@@ -798,25 +798,38 @@ function Beta() {
   };
   const valid = !Object.values(fehlt).some(Boolean);
 
-  // Kein Formular-Backend: Die Anfrage wird als E-Mail im eigenen E-Mail-Programm vorbereitet.
-  // Diese Website überträgt selbst keine Daten. (TODO: durch Formular-Backend oder CRM ersetzen.)
-  const submit = (e: FormEvent) => {
+  // Die Anfrage landet direkt als Lead im CRM (Supabase-Funktion web_anfrage, ohne Login aufrufbar).
+  const [busy, setBusy] = useState(false);
+  const [fehler, setFehler] = useState("");
+  const submit = async (e: FormEvent) => {
     e.preventDefault();
     setTried(true);
-    if (!valid) return;
-    const body = [
-      `Anliegen: ${anliegen}`,
-      `Name: ${f.name.trim()}`,
-      `Firma: ${f.firma.trim()}`,
-      `E-Mail: ${f.email.trim()}`,
-      `Telefon: ${f.telefon.trim() || "–"}`,
-      `Anzahl Baureihen: ${f.anzahl}`,
-      `Maschinenart: ${f.art.trim()}`,
-      "",
-      f.nachricht.trim(),
-    ].join("\n");
-    window.location.href = `mailto:${KONTAKT_EMAIL}?subject=${encodeURIComponent(`Anfrage MVO-Lückencheck: ${anliegen}`)}&body=${encodeURIComponent(body)}`;
-    setSent(true);
+    setFehler("");
+    if (!valid || busy) return;
+    setBusy(true);
+    try {
+      const r = await fetch(`${ANFRAGE_API.url}/rest/v1/rpc/web_anfrage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: ANFRAGE_API.key },
+        body: JSON.stringify({
+          p_name: f.name.trim(),
+          p_firma: f.firma.trim(),
+          p_email: f.email.trim(),
+          p_telefon: f.telefon.trim(),
+          p_anliegen: anliegen,
+          p_anzahl: f.anzahl,
+          p_maschinenart: f.art.trim(),
+          p_nachricht: f.nachricht.trim(),
+          p_einwilligung: ok,
+        }),
+      });
+      if (!r.ok) throw new Error(String(r.status));
+      setSent(true);
+    } catch {
+      setFehler("Die Anfrage konnte gerade nicht gesendet werden. Bitte versuchen Sie es gleich noch einmal.");
+    } finally {
+      setBusy(false);
+    }
   };
   const inv = (k: keyof typeof fehlt) => (tried && fehlt[k] ? true : undefined);
 
@@ -921,9 +934,14 @@ function Beta() {
             </span>
           </label>
           <div className="field-full" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 18 }}>
-            <button className="pill" type="submit">
-              Anfrage vorbereiten <span className="arr">→</span>
+            <button className="pill" type="submit" disabled={busy || sent}>
+              {sent ? "Anfrage gesendet" : busy ? "Wird gesendet …" : "Anfrage senden"} <span className="arr">→</span>
             </button>
+            {fehler && (
+              <span className="mono" style={{ color: "#fca5a5" }} role="alert">
+                {fehler}
+              </span>
+            )}
             {tried && !valid && (
               <span className="mono" style={{ color: "#fca5a5" }} role="alert">
                 Bitte Pflichtfelder (*) ausfüllen.
@@ -932,8 +950,8 @@ function Beta() {
           </div>
           <p id="beta-hinweis" className="field-full dim-d" style={{ margin: 0, fontSize: 14 }}>
             {sent
-              ? "Ihr E-Mail-Programm sollte sich mit der vorbereiteten Anfrage geöffnet haben. Bitte dort absenden."
-              : "Beim Absenden öffnet sich Ihr E-Mail-Programm mit der vorbereiteten Anfrage. Diese Website überträgt selbst keine Daten."}
+              ? "Vielen Dank – Ihre Anfrage ist bei uns eingegangen. Wir melden uns persönlich bei Ihnen."
+              : "Ihre Angaben werden verschlüsselt an unser Kundensystem (Server in Frankfurt) übertragen und nur zur Bearbeitung Ihrer Anfrage genutzt."}
           </p>
         </form>
       </div>

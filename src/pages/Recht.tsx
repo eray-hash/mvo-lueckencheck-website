@@ -169,8 +169,8 @@ export function Datenschutz() {
       <section>
         <h2>5. Beta-Anfrage und Wartelisten-Formular</h2>
         <p>
-          Das Formular auf dieser Website überträgt selbst keine Daten. Beim Absenden öffnet sich Ihr E-Mail-Programm mit
-          einer vorbereiteten Nachricht an uns. Erst wenn Sie diese E-Mail absenden, erhalten wir folgende Angaben:
+          Wenn Sie das Formular absenden, werden folgende Angaben verschlüsselt (TLS) an unser Kundenverwaltungssystem
+          übertragen und dort gespeichert:
         </p>
         <ul>
           <li>Name, Firma, E-Mail-Adresse (Pflichtangaben)</li>
@@ -187,7 +187,8 @@ export function Datenschutz() {
           die Zukunft widerrufen. <Ph>Rechtsgrundlage prüfen</Ph>
         </p>
         <p>
-          <strong>E-Mail-Anbieter:</strong> <Ph>Anbieter des E-Mail-Postfachs, Sitz, AVV</Ph>
+          <strong>Empfänger / Auftragsverarbeiter:</strong> Supabase Inc. (Datenbank-Hosting, Rechenzentrum Frankfurt am
+          Main, EU). <Ph>AV-Vertrag mit Supabase abschließen und hier bestätigen</Ph>
         </p>
         <p>
           <strong>Speicherdauer:</strong>{" "}

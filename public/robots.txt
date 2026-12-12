@@ -1,0 +1,3 @@
+# Vorab-Version: nicht indexieren. Vor Livegang anpassen.
+User-agent: *
+Disallow: /

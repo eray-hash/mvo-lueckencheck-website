@@ -25,7 +25,7 @@ export const KONTAKT_EMAIL = "{{KONTAKT_EMAIL}}";
  * Solange es nicht live ist, zeigt "#/portal-folgt" eine kurze Hinweisseite.
  * Später z. B. "https://portal.example.de" eintragen.
  */
-export const PORTAL_URL = "https://eray-hash.github.io/mvo-lueckencheck-crm/";
+export const PORTAL_URL = "https://eray-hash.github.io/mvo-lueckencheck-crm/#/portal";
 
 /**
  * Ziel des Beta-Formulars: Supabase-Funktion web_anfrage (legt einen Lead im CRM an).
